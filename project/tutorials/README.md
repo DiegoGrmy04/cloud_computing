@@ -37,10 +37,6 @@ In the following weeks, you will adapt the provided code (front-end and back-end
 :warning: **Important:
 Only one private repository per team will be graded** and considered as deliverable for the project. Be sure to have every team member as well as the teaching assistants as contributors. These are the logins of the assistants:
 
-- **donaschmi** - Donatien Schmitz
-- **YinanTsao** - Yinan Cao
-- **romaincarlier4** - Romain Carlier
-
 ### Working in your Virtual Machine (VM)
 
 In the previous practical sessions, you set up a VM with Docker. You will use this virtual machine for the project following these recommendations:
