@@ -1,6 +1,6 @@
 # :books: Deploy a Web application
 
-**LINFO2145 Autumn, 2024** -- *Etienne Rivière, Donatien Schmitz, Yinan Cao, and Romain Carlier*
+**LINFO2145 Autumn, 2024** -- *Etienne Rivière, Yinan Cao, Paul-Edouard Bertrand Van Ouytsel and Clément Delzotti*
 
 :warning:
 This tutorial assumes that you have followed the previous tutorial and and succeeded the creation of 2 Virtual Machines (VMs). If this is not the case, complete the tutorial about virtual machines ([link here](README.md)).

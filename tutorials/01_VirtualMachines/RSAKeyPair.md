@@ -1,7 +1,7 @@
 
 # :books: RSA configuration
 
-**LINFO2145 Autumn, 2024** -- *Etienne Rivière, Donatien Schmitz, Yinan Cao, and Romain Carlier*
+**LINFO2145 Autumn, 2024** -- *Etienne Rivière, Yinan Cao, Paul-Edouard Bertrand Van Ouytsel and Clément Delzotti*
 
 # Overview
 

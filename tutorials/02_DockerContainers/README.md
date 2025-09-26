@@ -1,6 +1,6 @@
 # :books: Lab Session 2: Docker Containers
 
-**LINFO2145 Autumn, 2024** -- *Etienne Rivière, Donatien Schmitz, Yinan Cao, and Romain Carlier*
+**LINFO2145 Autumn, 2024** -- *Etienne Rivière, Yinan Cao, Paul-Edouard Bertrand Van Ouytsel and Clément Delzotti*
 
 ## Objectives
 
