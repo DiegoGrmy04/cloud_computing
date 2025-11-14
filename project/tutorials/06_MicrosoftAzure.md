@@ -166,17 +166,47 @@ For instance, the following description snippet sets up some options for a virtu
 
 We are now ready to deploy an infrastructure consisting of two VMs, set up a Docker Swarm, and deploy the authentication service.
 We provide you with a JSON description file that configures a VM with Docker.
-You will reproduce the scalable authentication service from the [previous tutorial](04_Scalability.md#Objectives)).
+You will reproduce the scalable authentication service from the [previous tutorial](04_Scalability.md#Objectives).
 
 :warning: This last part demands you to complete several tasks, based on what you have learned in previous tutorials.
 These tasks are tagged with the symbol :pencil2:
 
 ## Setting up virtual infrastructure
 
-First, create a resource group in a data center closer to Belgium (for instance, in the Netherlands) using a variant of the following command:
+:warning: Due to the policy restriction of Azure for Students, each student may have different **Allowed resource deployment regions** in their subscription.
+
+1. **Check your own allowed resource deployment regions:** Search for **"Policy"** in the Azure portal search bar, then go to **"Policy" > "Authoring" > "Assignments"**, and click on **"Allowed resource deployment regions"**.
+
+   ![image](images/policy_assignment.png)
+
+   The **"Allowed resource deployment regions"** policy displays the parameter value for **"listOfAllowedLocations"**, for example: *["spaincentral","germanywestcentral","polandcentral","switzerlandnorth","norwayeast"]*. These are the regions you can use in your Azure for Students subscription.
+
+    :warning: You may not see any assignments and no clickable link towards allowed locations. In this case, Azure visibly didn't applied restrictions to your account. You can just stick to **polandcentral** for the rest of this tutorial.
+
+   ![image](images/Allowed_resource.png)
+
+
+2. **Check the availability for Standard_F1 VM:** We use *Standard_F1* from the F-Series VM family, which is not available in every region. Choose one location from your **listOfAllowedLocations** that supports *Standard_F1* by using the following command:
+
+    ```bash
+    az vm list-skus --location $your_own_location --size Standard_F1 --all --output table
+    ```
+
+    If the *Standard_F1* is restricted on the location, you will get the following output:
+
+    ![image](images/location_not_allowed.png)
+
+    Otherwise, you will get the following output, indicating that there's no restriction on the *Standard_F1* VM size in this location and you can proceed with this location in the next step:
+    
+    ![image](images/location_allowed.png)
+
+
+After picking a location from your allowed regions that supports *Standard_F1* size VM, you can now create a resource group in the location you chose using a variant of the following command (e.g., `linfo2145.poc` as the *polandcentral* in the example above):
+
+:warning: DO NOT simply copy the command below, but use your own location that you verified in the previous step.
 
 ```bash
-az group create --name linfo2145.weu --location westeurope
+az group create --name linfo2145.$loc --location $your_location
 ```
 
 You can check the successful creation of your new resource group using:
@@ -194,14 +224,14 @@ The complete configuration file is available [here](https://tinyurl.com/lingi214
 1. Create an instance of an Ubuntu VM with Docker with this command:
 
     ```bash
-    az group deployment create --resource-group linfo2145.weu --template-uri https://tinyurl.com/lingi2145-azure-template
+    az group deployment create --resource-group linfo2145.$loc --template-uri https://tinyurl.com/linfo2145-azure-template-ss
     ```
 
 1. You are asked to provide a user name and password for the administrator's account.
 
     :warning: [The rules](https://www.debian.org/doc/manuals/debian-reference/ch04.en.html#_good_password) to create a valid password, for a GNU/Linux system, apply in this step.
 
-1. You are also asked to provide a DSN name.
+1. You are also asked to provide a DNS name.
 
     :warning: A valid DNS name is a string of up to 63 alphanumeric characters. Such a string follows this regular expression `^[a-z][a-z0-9-]{1,61}[a-z0-9]$`
 
@@ -213,26 +243,28 @@ The complete configuration file is available [here](https://tinyurl.com/lingi214
 
 1. :clock3: **Wait** until the creation of the VM.
 
-1. The DNS name of your new VM is set to:
+1. :warning: **Port 22 (the default port for SSH) isn't enabled by default anymore.** You must follow the next section **Ingress port rules** and enable port 22 before going back here and connect to the VM.
+
+2. The DNS name of your new VM is set to (you can verify it in **Azure Portal > Virtual machines** as well):
 
     ```bash
-    ${PROVIDED_DNS_NAME}-${PROVIDED_GITHUB_ACCOUNT}.westeurope.cloudapp.azure.com
+    ${PROVIDED_DNS_NAME}-${PROVIDED_GITHUB_ACCOUNT}.${YOUR_LOCATION}.cloudapp.azure.com
     ```
 
     :bulb: **Example.**
     For instance, we get `swarm-leader-mexicalli.eastus.cloudapp.azure.com` as DNS name when `PROVIDED_DNS_NAME=swarm-leader` and `PROVIDED_GITHUB_ACCOUNT=mexicalli`
 
-1. Log in to your new VM via SSH as follows:
+3. Log in to your new VM via SSH as follows:
 
     ```bash
-    ssh ${USER_NAME}@${PROVIDED_DNS_NAME}-${PROVIDED_GITHUB_ACCOUNT}.westeurope.cloudapp.azure.com
+    ssh ${USER_NAME}@${PROVIDED_DNS_NAME}-${PROVIDED_GITHUB_ACCOUNT}.${YOUR_LOCATION}.cloudapp.azure.com
     ```
 
     :bulb: Write down the administrator's password you set before.
 
-1. Verify that Docker is available at your new VM
+4. Verify that Docker is available at your new VM
 
-1. In your web browser go to Azure Portal and check what resources are in usage in your dashboard.
+5. In your web browser go to Azure Portal and check what resources are in usage in your dashboard.
 
 :pencil2: **Exercise.** Create an SSH key pair to access your VM without writing down the administrator's authentication information.
 
@@ -240,29 +272,29 @@ The complete configuration file is available [here](https://tinyurl.com/lingi214
 
 ### Ingress port rules
 
-By default, VMs in Azure allow inbound traffic only for SSH connections (on port 22). To deploy services in Docker, we need to allow inbound traffic for Docker swarm and also, for the API of each service you want to expose to the world. You can do so following these steps:
+By default, VMs in Azure allow inbound traffic is very restricted. To deploy services in Docker, we need to allow inbound traffic for SSH, Docker swarm and also, for the API of each service you want to expose to the world. You can do so following these steps:
 
 1. In the Azure Home page, write down *Network security groups* in the search bar and chose this option (as shown below);
 
     ![search-net-sec-group](./images/net-sec-group-1.png)
 
-1. Click on the *Add* button, chose the name of your resource group and give a name for this resource (as shown below). Then, click on the *Review + create* button;
+2. Click on the *Add* button, chose the name of your resource group and give a name for this resource (as shown below). Then, click on the *Review + create* button;
 
     ![search-net-sec-group](./images/net-sec-group-2.png)
 
-1. Select the view *Virtual machines* in the Azure Home page, click on the name of your VM, select *Networking* in the list of settings and click on the name of the **Network Interface** (as shown below);
+3. Select the view *Virtual machines* in the Azure Home page, click on the name of your VM, select *Networking* in the list of settings and click on the name of the **Network Interface** (as shown below);
 
     ![search-net-sec-group](./images/net-sec-group-3.png)
 
-1. You will be directed to the configuration page of the Network Interface of your VM (as shown below). Chose *Network security group* in the list of settings and click the Edit button (blue pencil icon).
+4. You will be directed to the configuration page of the Network Interface of your VM (as shown below). Chose *Network security group* in the list of settings and click the Edit button (blue pencil icon).
 
     ![search-net-sec-group](./images/net-sec-group-4.png)
 
-1. Add a new group by clicking on the word *None*, chose the name of the group and click on the *Save* button. Once the change took place, you should see an image similar to the one shown below;
+5. Add a new group by clicking on the word *None*, chose the name of the group and click on the *Save* button. Once the change took place, you should see an image similar to the one shown below;
 
     ![search-net-sec-group](./images/net-sec-group-5.png)
 
-1. Go back to the networking settings of your VM, as explained before in step No 3, click on the blue button *Add inbound port rule* and write down the following list of ports `80,8080,22,3000-3010,2377,7946,4789` in the text field: *Destination port ranges*. Confirm the changes by clicking on the *Save* button (as shown below).
+6. Go back to the networking settings of your VM, as explained before in step No 3, click on the blue button *Add inbound port rule* and write down the following list of ports `80,8080,22,3000-3010,2377,7946,4789` in the text field: *Destination port ranges*. Confirm the changes by clicking on the *Save* button (as shown below).
 
     ![search-net-sec-group](./images/net-sec-group-6.png)
 
