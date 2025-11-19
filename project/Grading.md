@@ -122,6 +122,8 @@ While the grading rules below give milestones for each criterion, we will also u
   - :heart_eyes: (5) The administrator interface allows registering new products and associated images.
   - :gift: **Bonus (up to 5 points)**: When storing new products, the provided picture is first checked for formatting, and resized to meet the constraints of fast Web loading in the front-end application, before being stored to Azure Storage. This resizing is done asynchronously and not in the query/response loop of the administrator interface.
 
+:warning: **Following students requests, Criteria 9 isn't mandatory for the first deliverable.** Each group can implement this feature in either the first or the second deliverable. **Please understand that this Criteria isn't cancelled nor removed, you can just postpone it to the second deadline if it suits your organization.**
+
 #### Getting early feedback
 
 If you would like to know if you meet any of the above criteria, schedule an appointment with one of the teaching assistants or come ask during the lab hours.
